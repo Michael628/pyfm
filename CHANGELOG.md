@@ -46,6 +46,9 @@ Tracks HadronsMILC `aa1a054`, Grid `8094416`, Hadrons `ec43323` (develop heads a
   options (module-option surface addition; pairs with the pinned
   HadronsMILC per-step scope gate).
 
+### Added
+- MIT `LICENSE` file (the license `pyproject.toml` already declared).
+
 ### Changed
 - Split-grid emission fixes (the split-emission issue's faults 1 and 2):
   bridges on tagged maps carry their map's `subgrid`/`splitPhase` — an
