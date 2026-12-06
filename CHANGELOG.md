@@ -26,9 +26,7 @@ tagged retroactively on a commit reached through `develop`.
 
 ## [Unreleased]
 
-Tracks HadronsMILC `aa1a054`, Grid `8094416`, Hadrons `ec43323` (develop heads at the v0.4.1 back-merge; update as integration moves).
-
-### Interface
+### Configuration
 - `hadrons_lma_new` program-level split phasing: new task-level keys
   `subgrid_phases` (a count), `subgrid_phase_size` and
   `subgrid_last_phase_size` (counted in sources — a ref counts its entry's
@@ -42,12 +40,28 @@ Tracks HadronsMILC `aa1a054`, Grid `8094416`, Hadrons `ec43323` (develop heads a
   that fits the last phase is that phase alone). Placement within a phase
   is greedy by weight (noise × rungs, ties to the lowest subgrid index),
   replacing `t0 % subgrid_ranks`.
-- `MUtilities::GammaMapElement` gains optional `subgrid`/`splitPhase`
-  options (module-option surface addition; pairs with the pinned
-  HadronsMILC per-step scope gate).
+- **Breaks v0.4.0 YAML:** a `hadrons_lma_new` file that sets
+  `subgrid_phases` on a `high_modes` entry now fails validation. Set it
+  (or `subgrid_phase_size`) once on `tasks.hadrons_lma_new` instead.
+  Phases now pool every entry's sources, so the count no longer
+  multiplies per entry.
+- `MUtilities::GammaMapElement` modules may carry the module-level
+  `subgrid`/`splitPhase` tags (siblings of `<options>`, emitted only when
+  set). No option key changes; Hadrons parses these tags for every module,
+  as it has since HadronsMILC 0.4.0.
 
 ### Added
 - MIT `LICENSE` file (the license `pyproject.toml` already declared).
+- New task `hadrons_lma_tiered`: the TIERED channel of `hadrons_lma_new`,
+  with the same config tree. Every `high_modes` entry that is not
+  build-only must run `solve_cross_terms: tiered`. Its task-level boolean
+  `subgrid_gather` (split-grid only) moves each phase's qualifying ranLL
+  maps (operators other than the contract gamma), with their LL and LH
+  contractions, to just after the phase's last tagged step, untagged. It
+  relies on the phase-exit gather in the pinned Hadrons (`bf1c6bb`).
+  Split programs also check at build time that every world-grid read of a
+  tagged output targets a `GammaMapElement`. With `subgrid_gather` false
+  the emission matches `hadrons_lma_new`.
 
 ### Changed
 - Split-grid emission fixes (the split-emission issue's faults 1 and 2):
@@ -65,6 +79,13 @@ Tracks HadronsMILC `aa1a054`, Grid `8094416`, Hadrons `ec43323` (develop heads a
 - The split-mode golden fixture is re-captured (bridges tagged,
   `corr_ranLL` hoisted, greedy placement). Non-split DIAGONAL programs
   without cross terms are byte-identical.
+
+### Build
+- Frontier (`systems/frontier/`): `rocm/7.0.2` (was 6.3.1) and
+  `cray-hdf5/1.14.3.9` (was 1.12.2.11). `env.sh` prepends
+  `${ROCM_PATH}/lib` to `LD_LIBRARY_PATH` so hipcc-built binaries,
+  including configure's conftest, find `libamdhip64.so.7`. Grid configure
+  adds `LIBS="-lrocsolver"`.
 
 ## [0.4.0] - 2026-10-27
 

@@ -3,7 +3,8 @@
 A thin task surface over ``lma_new`` — same config tree (one added
 program-level knob), same routing/validation/hooks wrapped around
 lma_new's, same registration hooks reused verbatim. ``lma_new`` itself
-is untouched; the gather emission deltas land in Phase 3.
+is untouched; ``subgrid_gather`` is threaded into ``highmode_v2``'s
+per-entry and pooled split emission (see ``build_input_params``).
 """
 
 import typing as t
@@ -131,9 +132,11 @@ def build_input_params(config: LMATieredConfig) -> HadronsInput:
     Verbatim mirror of ``lma_new.build_input_params``: base gauge → epack
     actions → epack → epack mass shifts (meson + every entry) → user meson
     entries → high-mode entries (per-entry actions, then the entry's own
-    emission) → pooled split program → dedup. No gather deltas yet — the
-    three gather deltas (design D5) land in Phase 3; with the flag False
-    this is byte-identical to lma_new's emission.
+    emission) → pooled split program → dedup, plus the three gather
+    deltas (design D5): ``subgrid_gather`` passed to the per-entry and the
+    pooled split emission, and the split world-read guard before the
+    dedup. With the flag False the emission is byte-identical to
+    lma_new's (the guard only raises).
     """
     modules = {}
     schedule = []
